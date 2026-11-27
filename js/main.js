@@ -1,94 +1,247 @@
-    let descuento = 0
-    let arrayProductos=[]
-    let prod ={}
-    let condicion =""
-     let productoEncontrado=""
-     let arrayConDescuento =[]
-   
-    class Producto{
+
+let descuento = 0
+let arrayProductos = []
+let prod = {}
+let condicion = ""
+let productoEncontrado = ""
+let arrayConDescuento = []
+let busqueda = ""
+let confirma = ""
+
+class Producto {
     static id = 0
-    constructor(nombre, tamano, color, precio, rubro){
-        this.id= ++Producto.id,
-        this.nombre = nombre,
-        this.tamano = tamano,
-        this.color = color,
-        this.precio = precio,
+
+    constructor(nombre, tamano, color, precio, rubro, img) {
+        this.id = ++Producto.id
+        this.nombre = nombre
+        this.tamano = tamano
+        this.color = color
+        this.precio = Number(precio)
         this.rubro = rubro
-    }
-    aplicarDescuento= ()=>{
-        this.precio= this.precio - this.precio * descuento;
-        console.log("El precio del producto " + this.nombre + "con descuento es: "+ this.precio);
+        this.img = img
     }
 
-}
-
-    const cargarProducto= () =>{
-        let cargaMarca = prompt("Ingrese el nombre")
-        let cargaTamano = prompt("Ingrese el tamaño - S/M/l -")
-        let cargaColor = prompt("Ingrese el color ")
-        let cargaPrecio = parseInt(prompt("Ingrese el precio"))
-        let cargaRubro = prompt("Ingrese el rubro - Remeras / Pantalones")
-
-        return new Producto(cargaMarca, cargaTamano, cargaColor, cargaPrecio, cargaRubro)
-     
-        }
- 
-condicion = "Si"
-while (condicion.toLowerCase() == "si") {
-
-    let producto = cargarProducto()
-    arrayProductos.push(producto)
-
-    condicion = prompt("Desea cargar otro producto? Si / No ")
-    console.log("Valor actual:", condicion)
-}
-
-console.log("** Listado de productos ***")
-for (let producto of arrayProductos) {
-    console.log(producto)
-}
-
-let carrito = []
-
-condicion = prompt("Desea procesar los descuentos a los productos ingresados? Si / No ")
-
-while (condicion.toLowerCase() == "si") {
-    for (let producto of arrayProductos) {
-        if (producto.precio > 10000) {
-            descuento = .1
-            producto.aplicarDescuento()
-            arrayConDescuento.push(producto)
-        }
+    aplicarDescuento = (porcentaje) => {
+        this.precio = this.precio - (this.precio * porcentaje)
+        console.log("El precio del producto " + this.nombre + " con descuento es: " + this.precio)
     }
-   condicion = "No"
-   console.log("** Listado de productos con descuento aplicado para la venta: ")
-   for (let producto of arrayConDescuento) {
-     console.log(producto)
+}
+
+// CARGA INICIAL DE PRODUCTOS
+
+let productosGuardados = localStorage.getItem("arrayProductosJson")
+
+if (productosGuardados && JSON.parse(productosGuardados).length > 0) {
+    arrayProductos = JSON.parse(productosGuardados)
+} else {
+
+    arrayProductos = [
+        new Producto("Remera Nike", "M", "Roja", 25000, "Remeras", "img/remeraNike.webp"),
+        new Producto("Remera Adidas", "L", "Blanco", 18000, "Remeras", "img/pique.jpg"),
+        new Producto("Jean Slim", "M", "Azul", 45000, "Pantalones", "img/jean.webp"),
+        new Producto("Remera Puma", "L", "Negra", 38000, "Remeras", "img/remeraPuma.jpg"),
+        new Producto("Remera Puma Lisa", "S", "Rojo", 12000, "Remeras", "img/remera.webp")
+    ]
+
+    localStorage.setItem("arrayProductosJson", JSON.stringify(arrayProductos))
+}
+
+   
+ for (let producto of arrayProductos) {
+        let card = document.createElement("div");
+        card.className = "card m-2";
+        card.style.width = "18rem";
+
+        let img = document.createElement("img");
+        img.src = "./" + producto.img
+        img.className = "card-img-top";
+        img.alt = producto.nombre;
+
+        let div = document.createElement("div");
+        div.className = "card-body";
+
+        let h5 = document.createElement("h5");
+        h5.className = "card-title";
+        h5.innerHTML = producto.nombre+ " - "+ producto.color + " Talle: " + producto.tamano +" $ " + producto.precio 
+
+        let a = document.createElement("a");
+        a.href = "#";
+        a.className = "btn btn-primary";
+        a.innerHTML = "Agregar al carrito";
+        a.id= "a_agregar"
+        a.onclick = () => agregarAlCarrito(producto);
+
+        div.appendChild(h5);
+        div.appendChild(a);
+
+        card.appendChild(img);
+        card.appendChild(div);
+
+        let container = document.querySelector(".container_productos");
+        container.appendChild(card);
+    }
+// busqueda
+let busquedaCategoria = document.getElementById("busquedaCategoria");
+let container = document.querySelector(".container_productos");
+busquedaCategoria.addEventListener("change", () => {
+
+    let categoriaBuscada = busquedaCategoria.value;
+    let buscados = [];
+
+    if (categoriaBuscada == "todas") {
+
+        buscados = arrayProductos;
+
+    } else {
+
+        buscados = arrayProductos.filter(producto =>
+            producto.rubro.toLowerCase().trim() === categoriaBuscada
+        );
+    }
+    // Limpio los productos anteriores
+    container.innerHTML = "";
+
+    if (buscados.length > 0) {
+
+        buscados.forEach(producto => {
+
+            let card = document.createElement("div")
+            card.className = "card m-2"
+            card.style.width = "18rem"
+
+            let img = document.createElement("img")
+            img.src = "./" + producto.img
+            img.className = "card-img-top"
+            img.alt = producto.nombre
+
+            let div = document.createElement("div")
+            div.className = "card-body"
+
+            let h5 = document.createElement("h5")
+            h5.className = "card-title"
+            h5.innerHTML = producto.nombre + " - " + producto.color +
+                " Talle: " + producto.tamano + " $ " + producto.precio
+
+            let a = document.createElement("a")
+            a.href = "#"
+            a.className = "btn btn-primary"
+            a.innerHTML = "Agregar al Carrito"
+            a.onclick = () => agregarAlCarrito(producto);
+
+            a.onclick = () => agregarAlCarrito(producto)
+            div.appendChild(h5)
+            div.appendChild(a)
+
+            card.appendChild(img)
+            card.appendChild(div)
+
+            container.appendChild(card)
+        
+        });
+
+    } else {
+        container.innerHTML = "<p class='text-danger m-2'>Categoría no encontrada.</p>";
+    }
+});
+
+// busqueda por precio
+
+let btnBuscarPrecio = document.getElementById("btnBuscarPrecio")
+let desde = document.getElementById("desde")
+let hasta = document.getElementById("hasta")
+btnBuscarPrecio.onclick = () => {
     
-   }
+   // Busco todos los productos de esa categoría
+    let buscadosPrecio = arrayProductos.filter(producto =>
+        producto.precio >=  desde.value && producto.precio <= hasta.value
+    )
+    if (buscadosPrecio.length>0) {
+        container.innerHTML = "";
+         buscadosPrecio.forEach(producto => {
+
+            let card = document.createElement("div")
+            card.className = "card m-2"
+            card.style.width = "18rem"
+
+            let img = document.createElement("img")
+            img.src = "./" + producto.img
+            img.className = "card-img-top"
+            img.alt = producto.nombre
+
+            let div = document.createElement("div")
+            div.className = "card-body"
+
+            let h5 = document.createElement("h5")
+            h5.className = "card-title"
+                h5.innerHTML = producto.nombre + " - " + producto.color +
+                " Talle: " + producto.tamano + " $ " + producto.precio
+
+            let a = document.createElement("a")
+            a.href = "#"
+            a.className = "btn btn-primary"
+            a.innerHTML = "Comprar"
+
+            div.appendChild(h5)
+            div.appendChild(a)
+
+            card.appendChild(img)
+            card.appendChild(div)
+
+            container.appendChild(card)
+        })
+
+    } else {
+        container.innerHTML = "<p class='text-danger m-2'>Rango de precios no encontrado.</p>";
+    }
 }
 
-busqueda = parseInt(prompt("Seleccione el rubro de los productos que desea ver: 1-Remeras / 2-Pantalones "))
-switch (busqueda) {
-    case 1:
-       
-        let listaRemeras = arrayProductos.filter(remera => remera.rubro.toLowerCase() === 'remeras');
-        console.log("Cantidad de remeras encontradas:", listaRemeras.length);
+// carrito
+let arrayCarrito = JSON.parse(localStorage.getItem("carrito")) || [];
 
-        for (let remera of listaRemeras) {
-            console.log(remera);
-        }
-        break;
-    case 2:
-         let listaPantalones = arrayProductos.filter(pantalon => pantalon.rubro.toLowerCase() === 'Pantalones');
-        console.log("Cantidad de Pantalones encontrados:", listaPantalones.length);
+function agregarAlCarrito(producto) {
 
-        for (let pantalon of listaPantalones) {
-            console.log(pantalon);
-        }
-        break;
+    console.log("Producto seleccionado:", producto);
 
-    default:
-        console.log("Opción invalida, las opciones validas son el 1 para remeras o el 2 para pantalones ")
-        break;
+    let encontrado = arrayCarrito.find(item => item.producto.id == producto.id);
+
+    if (encontrado) {
+        encontrado.cantidad++;
+    } else {
+        arrayCarrito.push({
+            producto: producto,
+            cantidad: 1
+        });
+    }
+
+    localStorage.setItem("carrito", JSON.stringify(arrayCarrito));
+
+    let cant = 0;
+
+    for (let item of arrayCarrito) {
+        cant += item.cantidad;
+    }
+
+    document.getElementById("contador_carrito").innerHTML = cant
+
+    localStorage.setItem("contador_carrito", JSON.stringify(cant))
+    
 }
+
+let img_carrito = document.getElementById("img_carrito");
+
+img_carrito.onclick = () => {
+    window.location.href = "./pages/detalle.html";
+};
+
+
+
+
+
+
+
+
+// CARRITO
+
+let cant = JSON.parse(localStorage.getItem("contador_carrito")) || 0
+
+document.getElementById("contador_carrito").innerHTML = cant
