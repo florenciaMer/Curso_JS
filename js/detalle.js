@@ -76,12 +76,36 @@ function verDetalleCarrito(arrayCarrito) {
 
         container.appendChild(card)
     }
+    let divBtnCar = document.createElement("div")
+
     let btn = document.createElement("button")
     btn.innerHTML = "Confirmar pedido"
     btn.className = "btn btn-primary"
-    container.appendChild(btn)
+    divBtnCar.appendChild(btn)
+    
+    let btnVaciarCar = document.createElement("button")
+    btnVaciarCar.innerHTML = "Vaciar Carrito"
+    btnVaciarCar.className = "btn btn-secondary m-2"
 
+    divBtnCar.appendChild(btnVaciarCar)
+    btnVaciarCar.onclick = () => {
+    arrayCarrito = []
+    localStorage.removeItem("carrito")
+    localStorage.setItem("contador_carrito", 0)
+    container.innerHTML = "Tu carrito está vacío"
+    let btnVolver = document.createElement("a")
+    btnVolver.href = "../index.html"
+    btnVolver.className = "btn btn-secondary m-2"
+    btnVolver.innerHTML = "Volver"
+
+container.appendChild(btnVolver)
+}
+    
+    container.appendChild(divBtnCar)
 }
 
+btnVolver.onclick = () =>{
+
+}
 
 console.log(arrayCarrito)

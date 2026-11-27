@@ -218,7 +218,7 @@ function agregarAlCarrito(producto) {
     let cant = 0;
 
     for (let item of arrayCarrito) {
-        cant += item.cantidad;
+        cant = cant + item.cantidad
     }
 
     document.getElementById("contador_carrito").innerHTML = cant
@@ -229,9 +229,7 @@ function agregarAlCarrito(producto) {
 
 let img_carrito = document.getElementById("img_carrito");
 
-img_carrito.onclick = () => {
-    window.location.href = "./pages/detalle.html";
-};
+
 
 
 
