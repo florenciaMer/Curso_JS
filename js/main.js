@@ -149,20 +149,27 @@ busquedaCategoria.addEventListener("change", () => {
 let btnBuscarPrecio = document.getElementById("btnBuscarPrecio")
 let desde = document.getElementById("desde")
 let hasta = document.getElementById("hasta")
+
 btnBuscarPrecio.onclick = () => {
-    
-   // Busco todos los productos de esa categoría
-    let buscadosPrecio = arrayProductos.filter(producto =>
-        producto.precio >=  desde.value && producto.precio <= hasta.value
-    )
-    if (buscadosPrecio.length>0) {
-        container.innerHTML = "";
-         buscadosPrecio.forEach(producto => {
 
-            let card = document.createElement("div")
-            card.className = "card m-2"
-            card.style.width = "18rem"
+    try {
 
+        let buscadosPrecio = arrayProductos.filter(producto =>
+            producto.precio >= Number(desde.value) &&
+            producto.precio <= Number(hasta.value)
+        )
+
+        if (buscadosPrecio.length > 0) {
+
+            container.innerHTML = ""
+
+            buscadosPrecio.forEach(producto => {
+
+                let card = document.createElement("div")
+                card.className = "card m-2"
+                card.style.width = "18rem"
+
+                
             let img = document.createElement("img")
             img.src = "./" + producto.img
             img.className = "card-img-top"
@@ -173,14 +180,16 @@ btnBuscarPrecio.onclick = () => {
 
             let h5 = document.createElement("h5")
             h5.className = "card-title"
-                h5.innerHTML = producto.nombre + " - " + producto.color +
+            h5.innerHTML = producto.nombre + " - " + producto.color +
                 " Talle: " + producto.tamano + " $ " + producto.precio
 
             let a = document.createElement("a")
             a.href = "#"
             a.className = "btn btn-primary"
-            a.innerHTML = "Comprar"
+            a.innerHTML = "Agregar al Carrito"
+            a.onclick = () => agregarAlCarrito(producto);
 
+            a.onclick = () => agregarAlCarrito(producto)
             div.appendChild(h5)
             div.appendChild(a)
 
@@ -188,13 +197,58 @@ btnBuscarPrecio.onclick = () => {
             card.appendChild(div)
 
             container.appendChild(card)
-        })
+        
 
-    } else {
-        container.innerHTML = "<p class='text-danger m-2'>Rango de precios no encontrado.</p>";
+            })
+
+        } else {
+            alert("No se encontraron productos en ese rango de precios")
+        }
+
+    } catch (error) {
+
+        console.log("Ocurrió un error:", error)
+        alert("Se produjo un error al buscar los productos")
+
+    } finally {
+
+        console.log("Finalizó la búsqueda de productos")
+
     }
 }
 
+function obtenerProductos() {
+
+    return new Promise((resolve, reject) => {
+
+        setTimeout(() => {
+
+            if (arrayProductos.length > 0) {
+                resolve(arrayProductos)
+            } else {
+                reject("No se encontraron productos")
+            }
+
+        }, 3000)
+
+    })
+}
+async function cargarProductos() {
+
+    try {
+
+        let productos = await obtenerProductos()
+
+        console.log("Productos cargados:", productos)
+
+    } catch (error) {
+
+        console.log("Error al cargar los productos:", error)
+
+    }
+}
+
+cargarProductos()
 // carrito
 let arrayCarrito = JSON.parse(localStorage.getItem("carrito")) || [];
 
@@ -222,6 +276,10 @@ function agregarAlCarrito(producto) {
     }
 
     document.getElementById("contador_carrito").innerHTML = cant
+
+    setTimeout(() => {
+    alert("¡Bienvenido a Florencia Shops!")
+    }, 3000)
 
     localStorage.setItem("contador_carrito", JSON.stringify(cant))
     
