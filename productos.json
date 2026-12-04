@@ -1,0 +1,29 @@
+[
+    {
+        "id": 1,
+        "nombre": "Remera Nike",
+        "tamano": "M",
+        "color": "Roja",
+        "precio": 25000,
+        "rubro": "Remeras",
+        "img": "img/remeraNike.webp"
+    },
+    {
+        "id": 2,
+        "nombre": "Remera Adidas",
+        "tamano": "L",
+        "color": "Blanco",
+        "precio": 18000,
+        "rubro": "Remeras",
+        "img": "img/pique.jpg"
+    },
+    {
+        "id": 3,
+        "nombre": "Jean Slim",
+        "tamano": "M",
+        "color": "Azul",
+        "precio": 45000,
+        "rubro": "Pantalones",
+        "img": "img/jean.webp"
+    }
+]

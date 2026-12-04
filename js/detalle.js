@@ -13,6 +13,11 @@ function verDetalleCarrito(arrayCarrito) {
     container.style.alignItems = "center"
 
     if (arrayCarrito.length === 0) {
+        Swal.fire({
+            title: "Carrito vacío",
+            text: "No tenés productos para confirmar.",
+            icon: "warning"
+        })
         container.innerHTML = "Tu carrito está vacío"
 
         let btnVolver = document.createElement("a")
@@ -119,6 +124,12 @@ function verDetalleCarrito(arrayCarrito) {
 
         localStorage.removeItem("carrito")
         localStorage.setItem("contador_carrito", 0)
+        Swal.fire({
+            title: "¡Compra realizada!",
+            text: "Tu pedido ha sido procesado con éxito.",
+            icon: "success",
+            confirmButtonText: "Aceptar"
+        })
 
         container.className = "m-4 p-4 bg-warning rounded text-center mx-auto"
         container.style.maxWidth = "600px"
@@ -148,6 +159,11 @@ function verDetalleCarrito(arrayCarrito) {
         localStorage.setItem("contador_carrito", 0)
 
         container.innerHTML = "Tu carrito está vacío"
+        Swal.fire({
+            title: "Carrito vacío",
+            text: "Eliminaste todos los productos.",
+            icon: "info"
+        })
 
         let btnVolver = document.createElement("a")
         btnVolver.href = "../index.html"

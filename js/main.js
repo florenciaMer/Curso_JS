@@ -21,65 +21,82 @@ class Producto {
         this.img = img
     }
 
-    aplicarDescuento = (porcentaje) => {
-        this.precio = this.precio - (this.precio * porcentaje)
-        console.log("El precio del producto " + this.nombre + " con descuento es: " + this.precio)
-    }
+   
 }
-
 // CARGA INICIAL DE PRODUCTOS
 
-let productosGuardados = localStorage.getItem("arrayProductosJson")
+  async function cargarProductos() {
 
-if (productosGuardados && JSON.parse(productosGuardados).length > 0) {
-    arrayProductos = JSON.parse(productosGuardados)
-} else {
+    try {
 
-    arrayProductos = [
-        new Producto("Remera Nike", "M", "Roja", 25000, "Remeras", "img/remeraNike.webp"),
-        new Producto("Remera Adidas", "L", "Blanco", 18000, "Remeras", "img/pique.jpg"),
-        new Producto("Jean Slim", "M", "Azul", 45000, "Pantalones", "img/jean.webp"),
-        new Producto("Remera Puma", "L", "Negra", 38000, "Remeras", "img/remeraPuma.jpg"),
-        new Producto("Remera Puma Lisa", "S", "Rojo", 12000, "Remeras", "img/remera.webp")
-    ]
+        let respuesta = await fetch("./productos.json")
 
-    localStorage.setItem("arrayProductosJson", JSON.stringify(arrayProductos))
+        if (!respuesta.ok) {
+            throw new Error("No se pudo cargar el archivo JSON")
+        }
+
+        let productos = await respuesta.json()
+
+        arrayProductos = productos
+
+        localStorage.setItem("arrayProductosJson", JSON.stringify(arrayProductos))
+
+        mostrarProductos(arrayProductos)
+
+        console.log("Productos cargados:", arrayProductos)
+
+    } catch (error) {
+
+        console.log("Error al cargar los productos:", error)
+
+    }
 }
 
-   
- for (let producto of arrayProductos) {
-        let card = document.createElement("div");
-        card.className = "card m-2";
-        card.style.width = "18rem";
+cargarProductos()
 
-        let img = document.createElement("img");
+// MOSTRAR PRODUCTOS
+
+function mostrarProductos(arrayProductos) {
+
+    let container = document.querySelector(".container_productos")
+
+    container.innerHTML = ""
+
+    for (let producto of arrayProductos) {
+
+        let card = document.createElement("div")
+        card.className = "card m-2"
+        card.style.width = "18rem"
+
+        let img = document.createElement("img")
         img.src = "./" + producto.img
-        img.className = "card-img-top";
-        img.alt = producto.nombre;
+        img.className = "card-img-top"
+        img.alt = producto.nombre
 
-        let div = document.createElement("div");
-        div.className = "card-body";
+        let div = document.createElement("div")
+        div.className = "card-body"
 
-        let h5 = document.createElement("h5");
-        h5.className = "card-title";
-        h5.innerHTML = producto.nombre+ " - "+ producto.color + " Talle: " + producto.tamano +" $ " + producto.precio 
+        let h5 = document.createElement("h5")
+        h5.className = "card-title"
+        h5.innerHTML = producto.nombre + " - " + producto.color +
+            " Talle: " + producto.tamano + " $ " + producto.precio
 
-        let a = document.createElement("a");
-        a.href = "#";
-        a.className = "btn btn-primary";
-        a.innerHTML = "Agregar al carrito";
-        a.id= "a_agregar"
-        a.onclick = () => agregarAlCarrito(producto);
+        let a = document.createElement("a")
+        a.href = "#"
+        a.className = "btn btn-primary"
+        a.innerHTML = "Agregar al carrito"
 
-        div.appendChild(h5);
-        div.appendChild(a);
+        a.onclick = () => agregarAlCarrito(producto)
 
-        card.appendChild(img);
-        card.appendChild(div);
+        div.appendChild(h5)
+        div.appendChild(a)
 
-        let container = document.querySelector(".container_productos");
-        container.appendChild(card);
+        card.appendChild(img)
+        card.appendChild(div)
+
+        container.appendChild(card)
     }
+}
 // busqueda
 let busquedaCategoria = document.getElementById("busquedaCategoria");
 let container = document.querySelector(".container_productos");
@@ -217,38 +234,7 @@ btnBuscarPrecio.onclick = () => {
     }
 }
 
-function obtenerProductos() {
 
-    return new Promise((resolve, reject) => {
-
-        setTimeout(() => {
-
-            if (arrayProductos.length > 0) {
-                resolve(arrayProductos)
-            } else {
-                reject("No se encontraron productos")
-            }
-
-        }, 3000)
-
-    })
-}
-async function cargarProductos() {
-
-    try {
-
-        let productos = await obtenerProductos()
-
-        console.log("Productos cargados:", productos)
-
-    } catch (error) {
-
-        console.log("Error al cargar los productos:", error)
-
-    }
-}
-
-cargarProductos()
 // carrito
 let arrayCarrito = JSON.parse(localStorage.getItem("carrito")) || [];
 
@@ -278,11 +264,15 @@ function agregarAlCarrito(producto) {
     document.getElementById("contador_carrito").innerHTML = cant
 
     setTimeout(() => {
-    alert("¡Bienvenido a Florencia Shops!")
+    console.log("Working!");
     }, 3000)
 
     localStorage.setItem("contador_carrito", JSON.stringify(cant))
-    
+    Swal.fire({
+    title: "¡Producto agregado!",
+    text: producto.nombre + " se agregó al carrito",
+    icon: "success"
+})   
 }
 
 let img_carrito = document.getElementById("img_carrito");
@@ -301,3 +291,4 @@ let img_carrito = document.getElementById("img_carrito");
 let cant = JSON.parse(localStorage.getItem("contador_carrito")) || 0
 
 document.getElementById("contador_carrito").innerHTML = cant
+
