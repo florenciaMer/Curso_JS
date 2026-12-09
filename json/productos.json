@@ -3,17 +3,17 @@
         "id": 1,
         "nombre": "Remera Nike",
         "tamano": "M",
-        "color": "Roja",
-        "precio": 25000,
+        "color": "Celeste",
+        "precio": 55000,
         "rubro": "Remeras",
-        "img": "img/remeraNike.webp"
+        "img": "img/remeraNike.jpg"
     },
     {
         "id": 2,
         "nombre": "Remera Adidas",
         "tamano": "L",
         "color": "Blanco",
-        "precio": 18000,
+        "precio": 58000,
         "rubro": "Remeras",
         "img": "img/pique.jpg"
     },
@@ -22,8 +22,17 @@
         "nombre": "Jean Slim",
         "tamano": "M",
         "color": "Azul",
-        "precio": 45000,
+        "precio": 115000,
         "rubro": "Pantalones",
         "img": "img/jean.webp"
+    },
+    {
+        "id": 4,
+        "nombre": "Pantalon Jogging Adidas",
+        "tamano": "M",
+        "color": "Negro",
+        "precio": 155000,
+        "rubro": "Pantalones",
+        "img": "img/pantalonJogging.jpg"
     }
 ]

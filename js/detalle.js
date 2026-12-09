@@ -1,30 +1,23 @@
 
+// CARRITO
+
 let arrayCarrito = JSON.parse(localStorage.getItem("carrito")) || []
 
-verDetalleCarrito(arrayCarrito)
+// MOSTRAR DETALLE DEL CARRITO
 
+function verDetalleCarrito() {
 
-function verDetalleCarrito(arrayCarrito) {
     let container = document.querySelector(".container_carrito")
 
-    container.innerHTML = "<h2>Detalle de Carrito</h2>"
-    container.style.display = "flex"
-    container.style.flexDirection = "column"
-    container.style.alignItems = "center"
+    container.innerHTML = `
+        <h2>Detalle de Carrito</h2>
+    `
 
     if (arrayCarrito.length === 0) {
-        Swal.fire({
-            title: "Carrito vacío",
-            text: "No tenés productos para confirmar.",
-            icon: "warning"
-        })
-        container.innerHTML = "Tu carrito está vacío"
 
-        let btnVolver = document.createElement("a")
-        btnVolver.href = "../index.html"
-        btnVolver.className = "btn btn-secondary m-2"
-        btnVolver.innerHTML = "Volver"
-        container.appendChild(btnVolver)
+        container.innerHTML += `
+            <p class="mensaje-vacio">El carrito está vacío</p>
+        `
 
         return
     }
@@ -33,147 +26,96 @@ function verDetalleCarrito(arrayCarrito) {
 
     for (let item of arrayCarrito) {
 
-        let card = document.createElement("div")
-        card.className = "card m-2"
-        card.style.width = "18rem"
+        total += item.producto.precio * item.cantidad
 
-        let img = document.createElement("img")
-        img.src = "../" + item.producto.img
-        img.className = "card-img-top"
-        img.alt = item.producto.nombre
+        container.innerHTML += `
+            <div class="producto-carrito">
+                <img src="../${item.producto.img}" alt="${item.producto.nombre}">
 
-        let div = document.createElement("div")
-        div.className = "card-body"
+                <div class="datos-producto">
+                    <h5>${item.producto.nombre}</h5>
+                    <p>Color: ${item.producto.color}</p>
+                    <p>Talle: ${item.producto.tamano}</p>
+                    <p>Precio: $${item.producto.precio}</p>
+                    <p>Cantidad: ${item.cantidad}</p>
+                    <p>Subtotal: $${item.producto.precio * item.cantidad}</p>
 
-        let h5 = document.createElement("h5")
-        h5.className = "card-title"
-
-        h5.innerHTML = `${item.producto.nombre} - ${item.producto.color} Talle: ${item.producto.tamano} $ ${item.producto.precio}`
-
-        let btnMenos = document.createElement("button")
-        btnMenos.innerHTML = "-"
-        btnMenos.className = "btn btn-secondary"
-
-        let cantidad = document.createElement("span")
-        cantidad.innerHTML = item.cantidad
-        cantidad.className = "mx-2"
-
-        let btnMas = document.createElement("button")
-        btnMas.innerHTML = "+"
-        btnMas.className = "btn btn-secondary"
-
-        // SUMAR
-        btnMas.onclick = () => {
-            item.cantidad++
-            cantidad.innerHTML = item.cantidad
-            localStorage.setItem("carrito", JSON.stringify(arrayCarrito))
-            calcularTotal()
-        }
-
-        // RESTAR
-        btnMenos.onclick = () => {
-
-            if (item.cantidad > 1) {
-                item.cantidad--
-                cantidad.innerHTML = item.cantidad
-            } else {
-                arrayCarrito = arrayCarrito.filter(producto =>
-                    producto.producto.id !== item.producto.id
-                )
-                card.remove()
-            }
-
-            localStorage.setItem("carrito", JSON.stringify(arrayCarrito))
-            calcularTotal()
-        }
-
-        total = total + item.producto.precio * item.cantidad
-
-        div.appendChild(h5)
-        div.appendChild(btnMenos)
-        div.appendChild(cantidad)
-        div.appendChild(btnMas)
-
-        card.appendChild(img)
-        card.appendChild(div)
-
-        container.appendChild(card)
-    }
-
-    // MOSTRAR TOTAL
-    let p = document.createElement("p")
-    p.innerHTML = `Total: $ ${total}`
-
-    function calcularTotal() {
-        total = 0
-
-        for (let item of arrayCarrito) {
-            total = total + item.producto.precio * item.cantidad
-        }
-
-        p.innerHTML = `Total: $ ${total}`
-    }
-
-    let divBtnCar = document.createElement("div")
-
-    let btn = document.createElement("button")
-    btn.innerHTML = "Confirmar pedido"
-    btn.className = "btn btn-primary"
-
-    btn.onclick = () => {
-
-        localStorage.removeItem("carrito")
-        localStorage.setItem("contador_carrito", 0)
-        Swal.fire({
-            title: "¡Compra realizada!",
-            text: "Tu pedido ha sido procesado con éxito.",
-            icon: "success",
-            confirmButtonText: "Aceptar"
-        })
-
-        container.className = "m-4 p-4 bg-warning rounded text-center mx-auto"
-        container.style.maxWidth = "600px"
-        container.style.marginTop = "100px"
-
-        container.parentElement.className = "d-flex justify-content-center align-items-center min-vh-100"
-
-        container.innerHTML = `
-            <p class="fs-4">Tu pedido #65854 ha sido procesado con éxito. En breve recibirás noticias nuestras.</p>
-            <img src="../img/emoji.avif" class="img-fluid mt-3" alt="Gracias por tu compra">
+                    <button class="btn btn-danger btn-quitar"
+                        data-id="${item.producto.id}">
+                        Quitar
+                    </button>
+                </div>
+            </div>
         `
     }
 
-    let btnVaciarCar = document.createElement("button")
-    btnVaciarCar.innerHTML = "Vaciar Carrito"
-    btnVaciarCar.className = "btn btn-secondary m-2"
+    container.innerHTML += `
+        <h4 class="total-carrito">Total: $${total}</h4>
 
-    divBtnCar.appendChild(p)
-    divBtnCar.appendChild(btn)
-    divBtnCar.appendChild(btnVaciarCar)
+        <button class="btn btn-vaciar">
+            Vaciar carrito
+        </button>
+        <button class="btn btn-confirmar">
+            Confirmar Compra
+        </button>
+    `
+}
 
-    // VACIAR CARRITO
-    btnVaciarCar.onclick = () => {
+// EVENTOS DEL CARRITO
+
+let container = document.querySelector(".container_carrito")
+
+container.addEventListener("click", (e) => {
+
+    if (e.target.classList.contains("btn-quitar")) {
+
+        let id = Number(e.target.dataset.id)
+
+        arrayCarrito = arrayCarrito.filter(item =>
+            item.producto.id !== id
+        )
+
+        localStorage.setItem("carrito", JSON.stringify(arrayCarrito))
+
+        actualizarContador()
+        verDetalleCarrito()
+    }
+
+    if (e.target.classList.contains("btn-vaciar")) {
+
         arrayCarrito = []
 
         localStorage.removeItem("carrito")
-        localStorage.setItem("contador_carrito", 0)
 
-        container.innerHTML = "Tu carrito está vacío"
-        Swal.fire({
-            title: "Carrito vacío",
-            text: "Eliminaste todos los productos.",
-            icon: "info"
-        })
+        actualizarContador()
+        verDetalleCarrito()
+    }
+})
 
-        let btnVolver = document.createElement("a")
-        btnVolver.href = "../index.html"
-        btnVolver.className = "btn btn-secondary m-2"
-        btnVolver.innerHTML = "Volver"
+// ACTUALIZAR CONTADOR
 
-        container.appendChild(btnVolver)
+function actualizarContador() {
+
+    let cant = 0
+
+    for (let item of arrayCarrito) {
+        cant += item.cantidad
     }
 
-    container.appendChild(divBtnCar)
+    localStorage.setItem("contador_carrito", JSON.stringify(cant))
 }
 
-console.log(arrayCarrito)
+// MOSTRAR CARRITO AL ENTRAR
+
+verDetalleCarrito()
+
+container.addEventListener("click", (e) => {
+    let boton = e.target.closest(".btn-confirmar")
+
+       Swal.fire({
+                title: "Confirmación!",
+                text: "Se ha confirmado la compra en breve recibira el pedido #150355",
+                icon: "success"
+            })
+    
+})
